@@ -2,6 +2,11 @@
 
 เปิดปิดไมโครโฟนด้วยปุ่มลัดเดียวจากทุกหน้าจอบน Windows แม้กำลังเล่นเกมเต็มจอ เป็น Toolkit ของ [NOAH](https://github.com/thanakorn-official/NOAH) และใช้เดี่ยว ๆ ได้
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/window-dark.png">
+  <img src="docs/window-light.png" alt="หน้าต่าง Microphone: ปุ่มใหญ่สีเขียวเมื่อไมค์เปิดอยู่ และค่าที่ตั้งได้ด้านล่าง" width="320">
+</picture>
+
 - ปุ่มลัดเลือกเองได้ คลิกไอคอนข้างนาฬิกาก็เปิดปิดไมค์ได้
 - แจ้งบนจอทุกครั้งที่เปิดหรือปิด คลิกทะลุได้และไม่แย่งหน้าต่างที่ใช้อยู่
 - ปิดหน้าต่างแล้วปุ่มลัดยังทำงานต่อ
