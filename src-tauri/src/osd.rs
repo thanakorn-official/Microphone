@@ -306,3 +306,23 @@ unsafe extern "system" fn on_message(window: HWND, message: u32, w: WPARAM, l: L
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Shows the real notice for a look at it: `cargo test notice -- --ignored`.
+    #[test]
+    #[ignore = "draws on the screen"]
+    fn the_notice_shows() {
+        let osd = Osd::start();
+        let on = std::env::var("NOTICE").as_deref() == Ok("on");
+        let (kind, title) = if on {
+            (Kind::On, "เปิดไมค์แล้ว")
+        } else {
+            (Kind::Off, "ปิดไมค์แล้ว")
+        };
+        osd.show(kind, title, "Microphone-Laptop (AMD Audio Device)");
+        std::thread::sleep(std::time::Duration::from_secs(2));
+    }
+}
