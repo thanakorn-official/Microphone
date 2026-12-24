@@ -1,0 +1,45 @@
+[package]
+name = "noah-microphone"
+description = "Mutes and unmutes the microphone with one hotkey"
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.92"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+noah-kit = { git = "https://github.com/thanakorn-official/NOAH", rev = "d8561689e10967063b7b2a40a3ced55fadd0a815" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = { version = "0.38", default-features = false, features = ["system"] }
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+winreg = "0.55"
+
+[dependencies.windows]
+version = "0.62"
+features = [
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Variant",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
