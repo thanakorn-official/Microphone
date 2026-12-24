@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@noah/ui": "github:thanakorn-official/NOAH#48a6c76ef673d824438a0bddeab702c85c3f9903&path:/packages/ui",
+    "@noah/ui": "https://github.com/thanakorn-official/NOAH/releases/download/ui-v0.1.0/noah-ui-0.1.0.tgz",
     "@tauri-apps/api": "^2.13.0",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
