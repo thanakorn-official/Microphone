@@ -1,4 +1,4 @@
-import "@fontsource-variable/anuphan";
+import "@noah/ui/ui.css";
 import "./styles.css";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";

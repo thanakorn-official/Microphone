@@ -1,10 +1,10 @@
 /** One window: the big key that shows and switches the microphone, and everything there is to set below it. */
+import { Ask, Button, Hint, Keys, Panel, Problem as Wrong, Switch } from "@noah/ui";
 import { ChevronDown, Mic, MicOff } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onChanged, onSelfUpdate, type Options, type Overview, type Problem, type SelfUpdate } from "./api";
 import { caps, press } from "./hotkey";
 import { problemText, translator, type T } from "./i18n";
-import { Switch } from "./Switch";
 
 function Hotkey({ overview, t, keep }: { overview: Overview; t: T; keep: (work: Promise<void>) => void }) {
   const [choosing, setChoosing] = useState(false);
@@ -30,11 +30,11 @@ function Hotkey({ overview, t, keep }: { overview: Overview; t: T; keep: (work: 
     <section className="hotkey" aria-label={t("hotkey")}>
       <div className="row">
         {choosing ? <p className="press" role="status">{t(alone ? "alone" : "press")}</p> : (
-          <p className="caps"><span className="label">{t("hotkey")}</span>{caps(overview.settings.hotkey).map((cap) => <kbd key={cap}>{cap}</kbd>)}</p>
+          <p className="caps">{t("hotkey")}<Keys keys={caps(overview.settings.hotkey)} /></p>
         )}
-        <button type="button" onClick={() => { if (choosing) stop(); else { setChoosing(true); void api.chooseHotkey(true); } }}>{t(choosing ? "cancel" : "change")}</button>
+        <Button onClick={() => { if (choosing) stop(); else { setChoosing(true); void api.chooseHotkey(true); } }}>{t(choosing ? "cancel" : "change")}</Button>
       </div>
-      {!choosing && !overview.hotkeyWorks && !overview.old && <p className="problem">{t("taken")}</p>}
+      {!choosing && !overview.hotkeyWorks && !overview.old && <Wrong>{t("taken")}</Wrong>}
     </section>
   );
 }
@@ -42,11 +42,9 @@ function Hotkey({ overview, t, keep }: { overview: Overview; t: T; keep: (work: 
 function OldVersion({ t, keep }: { t: T; keep: (work: Promise<void>) => void }) {
   const [working, setWorking] = useState(false);
   return (
-    <section className="old">
-      <h2>{t("oldTitle")}</h2>
-      <p>{t("oldText")}</p>
-      <button type="button" disabled={working} onClick={() => { setWorking(true); keep(api.removeOld().finally(() => setWorking(false))); }}>{t(working ? "oldWorking" : "oldRemove")}</button>
-    </section>
+    <Ask title={t("oldTitle")} text={t("oldText")}>
+      <Button disabled={working} onClick={() => { setWorking(true); keep(api.removeOld().finally(() => setWorking(false))); }}>{t(working ? "oldWorking" : "oldRemove")}</Button>
+    </Ask>
   );
 }
 
@@ -96,10 +94,10 @@ export function App() {
           </select>
           <ChevronDown size={16} aria-hidden="true" />
         </label>
-      ) : <p className="hint">{t("noneHint")}</p>}
+      ) : <Hint>{t("noneHint")}</Hint>}
 
-      <div className="sheet">
-        {problem && <p className="problem" role="alert">{problemText(language, problem)}</p>}
+      <Panel edge="bottom">
+        {problem && <Wrong>{problemText(language, problem)}</Wrong>}
         {overview.old && <OldVersion t={t} keep={keep} />}
         <Hotkey overview={overview} t={t} keep={keep} />
         <Switch label={t("notice")} on={settings.notice} onChange={(notice) => change({ notice })} />
@@ -107,13 +105,13 @@ export function App() {
         <Switch label={t("startWithWindows")} on={overview.startWithWindows} onChange={(on) => keep(api.setStartWithWindows(on))} />
         <Switch label={t("autoUpdate")} on={settings.autoUpdate} onChange={(autoUpdate) => change({ autoUpdate })} />
         <footer className="row">
-          <span className="hint" role="status">{t("version", { version: overview.version })} {selfText(self, t)}</span>
+          <span className="version" role="status">{t("version", { version: overview.version })} {selfText(self, t)}</span>
           {self.step === "available" || self.step === "ready"
-            ? <button type="button" className="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</button>
-            : <button type="button" disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</button>}
-          <button type="button" aria-label={t("language")} onClick={() => change({ language: language === "th" ? "en" : "th" })}>{language === "th" ? "EN" : "ไทย"}</button>
+            ? <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>
+            : <Button disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</Button>}
+          <Button aria-label={t("language")} onClick={() => change({ language: language === "th" ? "en" : "th" })}>{language === "th" ? "EN" : "ไทย"}</Button>
         </footer>
-      </div>
+      </Panel>
     </main>
   );
 }

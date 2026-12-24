@@ -301,7 +301,7 @@ fn show_window(app: &AppHandle) {
         }
         let _ = WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
             .title("Microphone")
-            .inner_size(400.0, 720.0)
+            .inner_size(400.0, 752.0)
             .resizable(false)
             .maximizable(false)
             .center()

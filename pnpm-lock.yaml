@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/anuphan':
-        specifier: ^5.3.1
-        version: 5.3.1
+      '@noah/ui':
+        specifier: github:thanakorn-official/NOAH#48a6c76ef673d824438a0bddeab702c85c3f9903&path:/packages/ui
+        version: https://codeload.github.com/thanakorn-official/NOAH/tar.gz/48a6c76ef673d824438a0bddeab702c85c3f9903#path:/packages/ui(@types/react@19.3.4)(react@19.3.1)
       '@tauri-apps/api':
         specifier: ^2.13.0
         version: 2.13.0
@@ -60,6 +60,16 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@noah/ui@https://codeload.github.com/thanakorn-official/NOAH/tar.gz/48a6c76ef673d824438a0bddeab702c85c3f9903#path:/packages/ui':
+    resolution: {gitHosted: true, integrity: sha512-1Y7Kx2IQnHRUPTMqPzgRv5f6s0z+bEnkpB9E0KnPjDRMp01lgOHcH2ZdRrf3sMtTNY+EgLv4xR8otz+H2bx8Gg==, tarball: https://codeload.github.com/thanakorn-official/NOAH/tar.gz/48a6c76ef673d824438a0bddeab702c85c3f9903}
+    version: 0.1.0
+    peerDependencies:
+      '@types/react': ^19.3.0
+      react: ^19.3.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
@@ -713,6 +723,13 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@noah/ui@https://codeload.github.com/thanakorn-official/NOAH/tar.gz/48a6c76ef673d824438a0bddeab702c85c3f9903#path:/packages/ui(@types/react@19.3.4)(react@19.3.1)':
+    dependencies:
+      '@fontsource-variable/anuphan': 5.3.1
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   '@oxc-project/types@0.164.0': {}
 
