@@ -1,6 +1,6 @@
-/** One window: the big key that shows and switches the microphone, and everything there is to set below it. */
-import { Ask, Button, Hint, Keys, Panel, Problem as Wrong, Switch } from "@noah/ui";
-import { ChevronDown, Mic, MicOff } from "lucide-react";
+/** One window: the moai on the big key that shows and switches the microphone, and everything there is to set below it. */
+import { Ask, Button, Credit, Hint, Keys, Moai, Panel, Problem as Wrong, Switch } from "@noah/ui";
+import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onChanged, onSelfUpdate, type Options, type Overview, type Problem, type SelfUpdate } from "./api";
 import { caps, press } from "./hotkey";
@@ -55,6 +55,9 @@ function selfText(self: SelfUpdate, t: T): string {
   return t(`self.${self.step}`);
 }
 
+export const MOAI = { on: "live", off: "muted", none: "microphone" } as const;
+export const stateOf = (mic: Overview["mic"]) => !mic.current ? "none" : mic.muted ? "off" : "on";
+
 export function App() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [self, setSelf] = useState<SelfUpdate>({ step: "idle" });
@@ -77,13 +80,14 @@ export function App() {
   const { mic, settings } = overview;
   const { language } = settings;
   const t = translator(language);
-  const state = !mic.current ? "none" : mic.muted ? "off" : "on";
+  const state = stateOf(mic);
   const change = (part: Partial<Options>) => keep(api.saveOptions({ ...settings, ...part }));
 
   return (
     <main data-state={state}>
       <button type="button" className="key" disabled={state === "none"} aria-pressed={state === "off"} aria-label={t(state === "off" ? "unmute" : "mute")} onClick={() => void api.toggle()}>
-        <span className="cap">{state === "on" ? <Mic size={64} strokeWidth={1.6} /> : <MicOff size={64} strokeWidth={1.6} />}</span>
+        <Moai of={MOAI[state]} size={172} state={state === "none" ? "ghost" : "whole"} />
+        <span className="cap">{state !== "none" && t(state === "off" ? "unmute" : "mute")}</span>
       </button>
       <h1 role="status">{t(state)}</h1>
       {mic.current ? (
@@ -97,7 +101,7 @@ export function App() {
       ) : <Hint>{t("noneHint")}</Hint>}
 
       <Panel edge="bottom">
-        {problem && <Wrong>{problemText(language, problem)}</Wrong>}
+        {problem && <Wrong close={{ name: t("dismiss"), run: () => setProblem(null) }}>{problemText(language, problem)}</Wrong>}
         {overview.old && <OldVersion t={t} keep={keep} />}
         <Hotkey overview={overview} t={t} keep={keep} />
         <Switch label={t("notice")} on={settings.notice} onChange={(notice) => change({ notice })} />
@@ -111,6 +115,7 @@ export function App() {
             : <Button disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</Button>}
           <Button aria-label={t("language")} onClick={() => change({ language: language === "th" ? "en" : "th" })}>{language === "th" ? "EN" : "ไทย"}</Button>
         </footer>
+        <Credit />
       </Panel>
     </main>
   );

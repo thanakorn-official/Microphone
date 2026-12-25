@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-//! NOAH Microphone: one hotkey that mutes and unmutes the microphone, from any screen.
+//! Microphone: one hotkey that mutes and unmutes the microphone, from any screen.
 
 mod audio;
 mod old;
@@ -8,7 +8,7 @@ mod settings;
 
 use audio::{Audio, Choice, Mic, Order};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
-use noah_kit::{HIDDEN_ARG, autostart, files};
+use noah_kit::{HIDDEN_ARG, autostart, card, files};
 use old::Old;
 use osd::{Kind, Osd};
 use serde::Serialize;
@@ -22,6 +22,8 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
+/// Windows starts the program under this name. Only what people see lost its "NOAH", so that copies from
+/// before 2.1.0 keep what they have.
 const PRODUCT: &str = "NOAH Microphone";
 const TRAY: &str = "microphone";
 /// Tells the window to read the overview again.
@@ -151,9 +153,6 @@ fn save_options(
         settings.auto_update = auto_update;
         settings.language = language;
     })?;
-    if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY), tray_menu(&app, language)) {
-        let _ = tray.set_menu(Some(menu));
-    }
     show_in_tray(&app);
     Ok(())
 }
@@ -224,6 +223,8 @@ struct Words {
     on: &'static str,
     off: &'static str,
     none: &'static str,
+    mute: &'static str,
+    unmute: &'static str,
     open: &'static str,
     quit: &'static str,
 }
@@ -234,6 +235,8 @@ fn words(language: Language) -> Words {
             on: "เปิดไมค์แล้ว",
             off: "ปิดไมค์แล้ว",
             none: "ไม่พบไมโครโฟน",
+            mute: "ปิดไมค์",
+            unmute: "เปิดไมค์",
             open: "เปิดหน้าต่าง",
             quit: "ออกจากโปรแกรม",
         },
@@ -241,6 +244,8 @@ fn words(language: Language) -> Words {
             on: "Microphone on",
             off: "Microphone muted",
             none: "No microphone found",
+            mute: "Mute",
+            unmute: "Unmute",
             open: "Open window",
             quit: "Quit",
         },
@@ -269,8 +274,9 @@ fn show_in_tray(app: &AppHandle) {
         return;
     };
     let state = app.state::<App>();
-    let words = words(state.settings().language);
-    let mic = lock(&state.mic);
+    let language = state.settings().language;
+    let words = words(language);
+    let mic = lock(&state.mic).clone();
     let (icon, text): (Image, _) = match &mic.current {
         None => (
             tauri::include_image!("icons/tray-none.png"),
@@ -287,6 +293,9 @@ fn show_in_tray(app: &AppHandle) {
     };
     let _ = tray.set_icon(Some(icon));
     let _ = tray.set_tooltip(Some(text));
+    if let Ok(menu) = tray_menu(app, language, &mic) {
+        let _ = tray.set_menu(Some(menu));
+    }
 }
 
 fn show_window(app: &AppHandle) {
@@ -316,11 +325,13 @@ fn quit(app: &AppHandle) {
     app.exit(0);
 }
 
-fn tray_menu(app: &AppHandle, language: Language) -> tauri::Result<Menu<tauri::Wry>> {
+fn tray_menu(app: &AppHandle, language: Language, mic: &Mic) -> tauri::Result<Menu<tauri::Wry>> {
     let words = words(language);
+    let switch = if mic.muted { words.unmute } else { words.mute };
     Menu::with_items(
         app,
         &[
+            &MenuItem::with_id(app, "switch", switch, mic.current.is_some(), None::<&str>)?,
             &MenuItem::with_id(app, "open", words.open, true, None::<&str>)?,
             &MenuItem::with_id(app, "quit", words.quit, true, None::<&str>)?,
         ],
@@ -330,22 +341,33 @@ fn tray_menu(app: &AppHandle, language: Language) -> tauri::Result<Menu<tauri::W
 fn tray(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id(TRAY)
         .icon(tauri::include_image!("icons/tray-none.png"))
-        .menu(&tray_menu(app, app.state::<App>().settings().language)?)
+        .menu(&tray_menu(
+            app,
+            app.state::<App>().settings().language,
+            &Mic::default(),
+        )?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
+            "switch" => app.state::<Audio>().send(Order::Toggle),
             "open" => show_window(app),
             "quit" => quit(app),
             _ => {}
         })
-        // As in version 1: a click on the icon switches the microphone.
+        // The wheel button switches the microphone at once, without the card.
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click {
-                button: MouseButton::Left,
+                button,
                 button_state: MouseButtonState::Up,
+                rect,
                 ..
             } = event
             {
-                tray.app_handle().state::<Audio>().send(Order::Toggle);
+                let app = tray.app_handle();
+                match button {
+                    MouseButton::Left => card::toggle(app, rect),
+                    MouseButton::Middle => app.state::<Audio>().send(Order::Toggle),
+                    MouseButton::Right => {}
+                }
             }
         })
         .build(app)?;
@@ -361,6 +383,8 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(SelfUpdate::default())
         .invoke_handler(tauri::generate_handler![
+            card::card_fit,
+            card::card_close,
             overview,
             toggle,
             choose_mic,
@@ -417,6 +441,9 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if card::on_window_event(window, event) {
+                return;
+            }
             if let WindowEvent::Destroyed = event {
                 let app = window.app_handle();
                 let state = app.state::<App>();
@@ -432,7 +459,7 @@ fn main() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("NOAH Microphone could not start");
+        .expect("Microphone could not start");
     app.run(|_, event| {
         // The last window closing is not the end: the hotkey works until "Quit".
         if let RunEvent::ExitRequested {

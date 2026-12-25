@@ -1,21 +1,26 @@
-/* What only the microphone has; everything shared comes from @noah/ui. The one loud thing is the key: raised
-   and green while the microphone is live, pushed down and red while it is muted, like a latching button. */
+/* What only the microphone has; everything shared comes from @noah/ui. The one loud thing is the key the moai stands
+   on: raised and green while the microphone is live, pushed down and red while it is muted, like a latching button. */
 main { min-height: 100vh; display: grid; grid-template-rows: auto auto auto 1fr; justify-items: center; padding-top: 22px; }
 main[data-state="on"] { --cap: var(--live); --side: var(--live-side); }
 main[data-state="off"] { --cap: var(--cut); --side: var(--cut-side); }
 main[data-state="none"] { --cap: #847d85; --side: #625c63; }
 
-.key { width: 156px; height: 160px; padding: 0; border: 0; border-radius: 40px; background: none; cursor: pointer; }
+.key { position: relative; display: grid; justify-items: center; width: 232px; padding: 0 0 10px; border: 0; border-radius: 16px; background: none; cursor: pointer; }
 .key:disabled { cursor: default; }
+/* The moai stands on the cap and goes down with it. */
+.key .ui-moai { margin-bottom: -4px; }
 .cap {
-  display: grid; place-items: center; width: 156px; height: 146px; border-radius: 40px; color: #fff; background: var(--cap);
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 22%), 0 14px 0 var(--side);
+  display: grid; place-items: center; width: 100%; height: 50px; border-radius: 14px; font-size: 18px; font-weight: 600; color: #fff; background: var(--cap);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 22%), 0 10px 0 var(--side);
   transition: transform 110ms ease-out, box-shadow 110ms ease-out, background 160ms;
 }
-.key[aria-pressed="true"] .cap, .key:disabled .cap { transform: translateY(10px); box-shadow: inset 0 3px 0 rgb(0 0 0 / 14%), 0 4px 0 var(--side); }
-.key:active:not(:disabled) .cap { transform: translateY(12px); box-shadow: inset 0 3px 0 rgb(0 0 0 / 14%), 0 2px 0 var(--side); }
+.key .ui-moai { transition: transform 110ms ease-out; }
+.key[aria-pressed="true"] .ui-moai, .key:disabled .ui-moai { transform: translateY(7px); }
+.key[aria-pressed="true"] .cap, .key:disabled .cap { transform: translateY(7px); box-shadow: inset 0 3px 0 rgb(0 0 0 / 14%), 0 3px 0 var(--side); }
+.key:active:not(:disabled) :is(.cap, .ui-moai) { transform: translateY(9px); }
+.key:active:not(:disabled) .cap { box-shadow: inset 0 3px 0 rgb(0 0 0 / 14%), 0 1px 0 var(--side); }
 
-h1 { font-size: 27px; font-weight: 700; line-height: 1.25; margin-top: 14px; }
+h1 { font-size: 27px; font-weight: 700; line-height: 1.25; margin-top: 12px; }
 .mic { position: relative; display: inline-flex; align-items: center; max-width: 340px; color: var(--ink-2); margin-top: 2px; }
 .mic select { appearance: none; background: none; border: 0; border-radius: 8px; padding: 4px 28px 4px 10px; max-width: 100%; text-overflow: ellipsis; cursor: pointer; }
 .mic select:hover { background: var(--hover); }
@@ -30,3 +35,10 @@ h1 { font-size: 27px; font-weight: 700; line-height: 1.25; margin-top: 14px; }
 .hotkey { display: grid; gap: 8px; }
 footer.row { border-top: 1px solid var(--line); padding-top: 14px; }
 .version { flex: 1; font-size: 13.5px; color: var(--ink-2); }
+
+/* The card beside the tray */
+.switch { width: 100%; min-height: 46px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; color: #fff; background: var(--cap); cursor: pointer; }
+.switch:hover { background: color-mix(in oklab, var(--cap) 88%, #000); }
+[data-state="on"] .switch { --cap: var(--cut); }
+[data-state="off"] .switch { --cap: var(--live); }
+.ui-card .row { font-size: 14px; color: var(--ink-2); }

@@ -2104,20 +2104,21 @@ dependencies = [
 
 [[package]]
 name = "noah-kit"
-version = "0.1.0"
-source = "git+https://github.com/thanakorn-official/NOAH?rev=d8561689e10967063b7b2a40a3ced55fadd0a815#d8561689e10967063b7b2a40a3ced55fadd0a815"
+version = "0.5.1"
+source = "git+https://github.com/thanakorn-official/NOAH?rev=66651e85edfe35d0d28975a71b9110ede91f7873#66651e85edfe35d0d28975a71b9110ede91f7873"
 dependencies = [
  "serde",
  "serde_json",
  "tauri",
  "tauri-plugin-updater",
  "tokio",
+ "windows",
  "winreg 0.55.0",
 ]
 
 [[package]]
 name = "noah-microphone"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "noah-kit",
  "serde",
