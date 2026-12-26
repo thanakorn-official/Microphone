@@ -9,7 +9,7 @@ mod settings;
 use audio::{Audio, Choice, Mic, Order};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
 use noah_kit::together;
-use noah_kit::{HIDDEN_ARG, autostart, card, files};
+use noah_kit::{HIDDEN_ARG, autostart, card, files, window};
 use old::Old;
 use osd::{Kind, Osd};
 use serde::Serialize;
@@ -310,13 +310,15 @@ fn show_window(app: &AppHandle) {
             let _ = window.set_focus();
             return;
         }
-        let _ = WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
-            .title("Microphone")
-            .inner_size(400.0, 752.0)
-            .resizable(false)
-            .maximizable(false)
-            .center()
-            .build();
+        let _ = window::open(|| {
+            WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
+                .title("Microphone")
+                .inner_size(400.0, 752.0)
+                .resizable(false)
+                .maximizable(false)
+                .center()
+                .build()
+        });
     });
 }
 
