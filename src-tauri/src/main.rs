@@ -8,6 +8,7 @@ mod settings;
 
 use audio::{Audio, Choice, Mic, Order};
 use noah_kit::selfupdate::{self, After, SelfUpdate, State};
+use noah_kit::together;
 use noah_kit::{HIDDEN_ARG, autostart, card, files};
 use old::Old;
 use osd::{Kind, Osd};
@@ -292,6 +293,7 @@ fn show_in_tray(app: &AppHandle) {
         ),
     };
     let _ = tray.set_icon(Some(icon));
+    together::say(&text);
     let _ = tray.set_tooltip(Some(text));
     if let Ok(menu) = tray_menu(app, language, &mic) {
         let _ = tray.set_menu(Some(menu));
@@ -376,9 +378,13 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
 
 fn main() {
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            show_window(app)
-        }))
+        .plugin(tauri_plugin_single_instance::init(
+            |app, args, _| match together::order(&args) {
+                together::Order::Window => show_window(app),
+                together::Order::Card(icon) => card::toggle(app, icon),
+                together::Order::Quit => quit(app),
+            },
+        ))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(SelfUpdate::default())
@@ -419,6 +425,7 @@ fn main() {
                 osd: Osd::start(),
             });
             tray(app)?;
+            together::follow(app, TRAY, "microphone");
             let handle = app.clone();
             app.manage(audio::start(choice, move |mic, switched| {
                 on_mic(&handle, mic, switched)
