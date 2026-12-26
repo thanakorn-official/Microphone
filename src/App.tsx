@@ -1,5 +1,5 @@
 /** One window: the moai on the big key that shows and switches the microphone, and everything there is to set below it. */
-import { About, Ask, Button, Hint, Keys, Moai, Panel, Problem as Wrong, Switch } from "@noah/ui";
+import { About, Ask, Button, Choice, Hint, Keys, Moai, Panel, Problem as Wrong, Switch } from "@noah/ui";
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onChanged, onSelfUpdate, type Options, type Overview, type Problem, type SelfUpdate } from "./api";
@@ -88,9 +88,9 @@ export function App() {
 
   return (
     <main data-state={state}>
-      <button type="button" className="key" disabled={state === "none"} aria-pressed={state === "off"} aria-label={t(state === "off" ? "unmute" : "mute")} onClick={() => void api.toggle()}>
+      <button type="button" className="key" disabled={state === "none"} aria-pressed={state === "off"} aria-label={t(state === "none" ? "noneCap" : state === "off" ? "unmute" : "mute")} onClick={() => void api.toggle()}>
         <Moai of={MOAI[state]} size={172} state={state === "none" ? "ghost" : "whole"} />
-        <span className="cap">{state !== "none" && t(state === "off" ? "unmute" : "mute")}</span>
+        <span className="cap">{t(state === "none" ? "noneCap" : state === "off" ? "unmute" : "mute")}</span>
       </button>
       <h1 role="status">{t(state)}</h1>
       {mic.current ? (
@@ -101,7 +101,7 @@ export function App() {
           </select>
           <ChevronDown size={16} aria-hidden="true" />
         </label>
-      ) : <Hint>{t("noneHint")}</Hint>}
+      ) : <div className="missing"><Hint>{t("noneHint")}</Hint><Button onClick={() => void api.soundSettings()}>{t("soundSettings")}</Button></div>}
 
       <Panel edge="bottom">
         {problem && <Wrong close={{ name: t("dismiss"), run: () => setProblem(null) }}>{problemText(language, problem)}</Wrong>}
@@ -111,14 +111,14 @@ export function App() {
         <Switch label={t("keepRunning")} on={settings.keepRunning} onChange={(keepRunning) => change({ keepRunning })} />
         <Switch label={t("startWithWindows")} on={overview.startWithWindows} onChange={(on) => keep(api.setStartWithWindows(on))} />
         <Switch label={t("autoUpdate")} on={settings.autoUpdate} onChange={(autoUpdate) => change({ autoUpdate })} />
+        <Choice label={t("language")} value={language} options={[["th", "ไทย"], ["en", "English"]]} onPick={(language) => change({ language })} />
         <footer className="row">
           <span className="version" role="status">{t("version", { version: overview.version })} {selfText(self, t)}</span>
           {self.step === "available" || self.step === "ready"
             ? <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>
             : <Button disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</Button>}
-          <Button aria-label={t("language")} onClick={() => change({ language: language === "th" ? "en" : "th" })}>{language === "th" ? "EN" : "ไทย"}</Button>
         </footer>
-        <About of="microphone" name="NOAH Microphone" version={overview.version} language={language} licence={licence} parts={parts} />
+        <About of="microphone" name="Microphone" language={language} licence={licence} parts={parts} />
       </Panel>
     </main>
   );

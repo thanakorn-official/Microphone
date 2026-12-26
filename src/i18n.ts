@@ -2,7 +2,7 @@ import type { Problem } from "./api";
 
 const th = {
   on: "ไมค์เปิดอยู่", off: "ปิดไมค์แล้ว", none: "ไม่พบไมโครโฟน",
-  noneHint: "เสียบไมค์แล้วโปรแกรมจะเจอเอง",
+  noneHint: "เสียบไมค์แล้วโปรแกรมจะเจอเอง", noneCap: "ไม่มีไมค์", soundSettings: "เปิดตั้งค่าเสียงของ Windows",
   mute: "ปิดไมค์", unmute: "เปิดไมค์",
   mic: "ไมโครโฟน",
   hotkey: "ปุ่มลัด", change: "เปลี่ยน", cancel: "ยกเลิก", dismiss: "ปิดคำเตือนนี้",
@@ -25,7 +25,7 @@ const th = {
 export type Key = keyof typeof th;
 const en: Record<Key, string> = {
   on: "Microphone on", off: "Muted", none: "No microphone found",
-  noneHint: "Plug one in and it shows up here.",
+  noneHint: "Plug one in and it shows up here.", noneCap: "No microphone", soundSettings: "Open sound settings",
   mute: "Mute", unmute: "Unmute",
   mic: "Microphone",
   hotkey: "Hotkey", change: "Change", cancel: "Cancel", dismiss: "Close this warning",

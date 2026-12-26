@@ -96,6 +96,14 @@ fn overview(app: AppHandle, state: tauri::State<'_, App>) -> Overview {
     }
 }
 
+/// Opens the page of Windows that lists the microphones, also those that are switched off.
+#[tauri::command(async)]
+fn sound_settings() {
+    let _ = std::process::Command::new("explorer.exe")
+        .arg("ms-settings:sound")
+        .spawn();
+}
+
 #[tauri::command]
 fn toggle(audio: tauri::State<'_, Audio>) {
     audio.send(Order::Toggle);
@@ -316,6 +324,7 @@ fn show_window(app: &AppHandle) {
                 .inner_size(400.0, 752.0)
                 .resizable(false)
                 .maximizable(false)
+                .zoom_hotkeys_enabled(true)
                 .center()
                 .build()
         });
@@ -395,6 +404,7 @@ fn main() {
             card::card_close,
             overview,
             toggle,
+            sound_settings,
             choose_mic,
             choose_hotkey,
             set_hotkey,

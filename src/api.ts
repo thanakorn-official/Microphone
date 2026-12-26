@@ -21,6 +21,7 @@ export type SelfUpdate =
 export const api = {
   overview: () => invoke<Overview>("overview"),
   toggle: () => invoke<void>("toggle"),
+  soundSettings: () => invoke<void>("sound_settings"),
   chooseMic: (id: string) => invoke<void>("choose_mic", { id }),
   chooseHotkey: (choosing: boolean) => invoke<void>("choose_hotkey", { choosing }),
   setHotkey: (hotkey: string) => invoke<void>("set_hotkey", { hotkey }),

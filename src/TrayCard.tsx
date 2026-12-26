@@ -24,7 +24,7 @@ export function TrayCard() {
     <div data-state={state}>
       <Card of={state === "none" ? "none" : MOAI[state]} title={t(state)} text={mic.current?.name ?? t("noneHint")} onFit={api.fitCard} onClose={api.closeCard}>
         {state !== "none" && <>
-          {/* What it does, in the colour of what follows. */}
+          {/* The same key as in the window: green while the microphone is live. */}
           <button type="button" className="switch" autoFocus onClick={() => void api.toggle()}>{t(state === "off" ? "unmute" : "mute")}</button>
           <p className="row">{t("hotkey")}<Keys keys={caps(settings.hotkey)} /></p>
         </>}
