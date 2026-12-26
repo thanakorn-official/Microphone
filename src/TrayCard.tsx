@@ -22,7 +22,7 @@ export function TrayCard() {
   const state = stateOf(mic);
   return (
     <div data-state={state}>
-      <Card of={MOAI[state]} title={t(state)} text={mic.current?.name ?? t("noneHint")} onFit={api.fitCard} onClose={api.closeCard}>
+      <Card of={state === "none" ? "none" : MOAI[state]} title={t(state)} text={mic.current?.name ?? t("noneHint")} onFit={api.fitCard} onClose={api.closeCard}>
         {state !== "none" && <>
           {/* What it does, in the colour of what follows. */}
           <button type="button" className="switch" autoFocus onClick={() => void api.toggle()}>{t(state === "off" ? "unmute" : "mute")}</button>

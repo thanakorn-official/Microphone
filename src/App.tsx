@@ -1,10 +1,13 @@
 /** One window: the moai on the big key that shows and switches the microphone, and everything there is to set below it. */
-import { Ask, Button, Credit, Hint, Keys, Moai, Panel, Problem as Wrong, Switch } from "@noah/ui";
+import { About, Ask, Button, Hint, Keys, Moai, Panel, Problem as Wrong, Switch } from "@noah/ui";
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, onChanged, onSelfUpdate, type Options, type Overview, type Problem, type SelfUpdate } from "./api";
 import { caps, press } from "./hotkey";
 import { problemText, translator, type T } from "./i18n";
+import licence from "../LICENSE?raw";
+
+const parts = () => import("../THIRD_PARTY_NOTICES.txt?raw").then((file) => file.default);
 
 function Hotkey({ overview, t, keep }: { overview: Overview; t: T; keep: (work: Promise<void>) => void }) {
   const [choosing, setChoosing] = useState(false);
@@ -115,7 +118,7 @@ export function App() {
             : <Button disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</Button>}
           <Button aria-label={t("language")} onClick={() => change({ language: language === "th" ? "en" : "th" })}>{language === "th" ? "EN" : "ไทย"}</Button>
         </footer>
-        <Credit />
+        <About of="microphone" name="NOAH Microphone" version={overview.version} language={language} licence={licence} parts={parts} />
       </Panel>
     </main>
   );
