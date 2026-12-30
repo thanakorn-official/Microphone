@@ -1,8 +1,8 @@
-/** One window: the moai on the big key that shows and switches the microphone, and everything there is to set below it. */
-import { About, Ask, Button, Choice, Hint, Keys, Moai, Panel, Problem as Wrong, Switch } from "@noah/ui";
-import { ChevronDown } from "lucide-react";
+/** One window: the moai on the big key that shows and switches the microphone, and the hotkey that does it from anywhere. */
+import { Ask, Box, Button, Frame, Hint, IconButton, Keys, Moai, Problem as Wrong, Select, Settings, Switch, type SelfUpdate } from "@noah/ui";
+import { Settings2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { api, onChanged, onSelfUpdate, type Options, type Overview, type Problem, type SelfUpdate } from "./api";
+import { api, onChanged, onSelfUpdate, type Options, type Overview, type Problem } from "./api";
 import { caps, press } from "./hotkey";
 import { problemText, translator, type T } from "./i18n";
 import licence from "../LICENSE?raw";
@@ -30,15 +30,15 @@ function Hotkey({ overview, t, keep }: { overview: Overview; t: T; keep: (work: 
   }, [choosing, keep, stop]);
 
   return (
-    <section className="hotkey" aria-label={t("hotkey")}>
-      <div className="row">
-        {choosing ? <p className="press" role="status">{t(alone ? "alone" : "press")}</p> : (
-          <p className="caps">{t("hotkey")}<Keys keys={caps(overview.settings.hotkey)} /></p>
-        )}
-        <Button onClick={() => { if (choosing) stop(); else { setChoosing(true); void api.chooseHotkey(true); } }}>{t(choosing ? "cancel" : "change")}</Button>
-      </div>
+    <>
+      <Box plain>
+        <div className="hotkey">
+          {choosing ? <p className="press" role="status">{t(alone ? "alone" : "press")}</p> : <p>{t("hotkey")}<Keys keys={caps(overview.settings.hotkey)} /></p>}
+          <Button onClick={() => { if (choosing) stop(); else { setChoosing(true); void api.chooseHotkey(true); } }}>{t(choosing ? "cancel" : "change")}</Button>
+        </div>
+      </Box>
       {!choosing && !overview.hotkeyWorks && !overview.old && <Wrong>{t("taken")}</Wrong>}
-    </section>
+    </>
   );
 }
 
@@ -51,13 +51,6 @@ function OldVersion({ t, keep }: { t: T; keep: (work: Promise<void>) => void }) 
   );
 }
 
-function selfText(self: SelfUpdate, t: T): string {
-  if (self.step === "failed") return t(`self.${self.reason}`);
-  if (self.step === "downloading") return t("self.downloading", { percent: self.percent });
-  if (self.step === "available" || self.step === "ready") return "";
-  return t(`self.${self.step}`);
-}
-
 export const MOAI = { on: "live", off: "muted", none: "microphone" } as const;
 export const stateOf = (mic: Overview["mic"]) => !mic.current ? "none" : mic.muted ? "off" : "on";
 
@@ -65,6 +58,7 @@ export function App() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [self, setSelf] = useState<SelfUpdate>({ step: "idle" });
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [setting, setSetting] = useState(false);
   const load = useCallback(() => { void api.overview().then(setOverview); }, []);
   const keep = useCallback((work: Promise<void>) => {
     void work.then(() => setProblem(null), (error: Problem) => setProblem(error)).finally(load);
@@ -86,40 +80,40 @@ export function App() {
   const state = stateOf(mic);
   const change = (part: Partial<Options>) => keep(api.saveOptions({ ...settings, ...part }));
 
-  return (
-    <main data-state={state}>
-      <button type="button" className="key" disabled={state === "none"} aria-pressed={state === "off"} aria-label={t(state === "none" ? "noneCap" : state === "off" ? "unmute" : "mute")} onClick={() => void api.toggle()}>
-        <Moai of={MOAI[state]} size={172} state={state === "none" ? "ghost" : "whole"} />
-        <span className="cap">{t(state === "none" ? "noneCap" : state === "off" ? "unmute" : "mute")}</span>
-      </button>
-      <h1 role="status">{t(state)}</h1>
-      {mic.current ? (
-        <label className="mic">
-          <span className="hidden">{t("mic")}</span>
-          <select value={mic.current.id} onChange={(event) => keep(api.chooseMic(event.target.value))}>
-            {mic.devices.map((device) => <option key={device.id} value={device.id}>{device.name}</option>)}
-          </select>
-          <ChevronDown size={16} aria-hidden="true" />
-        </label>
-      ) : <div className="missing"><Hint>{t("noneHint")}</Hint><Button onClick={() => void api.soundSettings()}>{t("soundSettings")}</Button></div>}
+  const says = t(state === "none" ? "noneCap" : state === "off" ? "unmute" : "mute");
 
-      <Panel edge="bottom">
-        {problem && <Wrong close={{ name: t("dismiss"), run: () => setProblem(null) }}>{problemText(language, problem)}</Wrong>}
-        {overview.old && <OldVersion t={t} keep={keep} />}
-        <Hotkey overview={overview} t={t} keep={keep} />
-        <Switch label={t("notice")} on={settings.notice} onChange={(notice) => change({ notice })} />
-        <Switch label={t("keepRunning")} on={settings.keepRunning} onChange={(keepRunning) => change({ keepRunning })} />
-        <Switch label={t("startWithWindows")} on={overview.startWithWindows} onChange={(on) => keep(api.setStartWithWindows(on))} />
-        <Switch label={t("autoUpdate")} on={settings.autoUpdate} onChange={(autoUpdate) => change({ autoUpdate })} />
-        <Choice label={t("language")} value={language} options={[["th", "ไทย"], ["en", "English"]]} onPick={(language) => change({ language })} />
-        <footer className="row">
-          <span className="version" role="status">{t("version", { version: overview.version })} {selfText(self, t)}</span>
-          {self.step === "available" || self.step === "ready"
-            ? <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>
-            : <Button disabled={self.step === "checking" || self.step === "downloading"} onClick={() => void api.checkUpdate()}>{t("check")}</Button>}
-        </footer>
-        <About of="microphone" name="Microphone" language={language} licence={licence} parts={parts} />
-      </Panel>
-    </main>
+  return (
+    <Frame of="microphone" name="Microphone" at={setting ? "settings" : "key"} top={<>
+      {(self.step === "available" || self.step === "ready") && <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>}
+      <IconButton icon={Settings2} name={t("settings")} aria-pressed={setting} onClick={() => setSetting(!setting)} />
+    </>}>
+      {setting ? (
+        <Settings of="microphone" name="Microphone" version={overview.version} language={language} onLanguage={(language) => change({ language })}
+          start={{ on: overview.startWithWindows, onChange: (on) => keep(api.setStartWithWindows(on)) }}
+          work={<>
+            <Switch label={t("notice")} on={settings.notice} onChange={(notice) => change({ notice })} />
+            <Switch label={t("keepRunning")} hint={t("keepHint")} on={settings.keepRunning} onChange={(keepRunning) => change({ keepRunning })} />
+          </>}
+          update={self} auto={settings.autoUpdate} onAuto={(autoUpdate) => change({ autoUpdate })} onCheck={() => void api.checkUpdate()} onInstall={() => void api.installUpdate()}
+          licence={licence} parts={parts} onClose={() => setSetting(false)} />
+      ) : (
+        <div className="mic" data-state={state}>
+          <div className="stage">
+            <button type="button" className="key" disabled={state === "none"} aria-pressed={state === "off"} aria-label={says} onClick={() => void api.toggle()}>
+              <Moai of={MOAI[state]} size={168} state={state === "none" ? "ghost" : "whole"} />
+              <span className="cap">{says}</span>
+            </button>
+          </div>
+          <div className="about-it">
+            <h1 role="status">{t(state)}</h1>
+            {problem && <Wrong close={{ name: t("dismiss"), run: () => setProblem(null) }}>{problemText(language, problem)}</Wrong>}
+            {mic.current ? <Select label={t("mic")} value={mic.current.id} options={mic.devices.map((device) => [device.id, device.name] as const)} onPick={(id) => keep(api.chooseMic(id))} />
+              : <><Hint>{t("noneHint")}</Hint><Button onClick={() => void api.soundSettings()}>{t("soundSettings")}</Button></>}
+            {overview.old && <OldVersion t={t} keep={keep} />}
+            <Hotkey overview={overview} t={t} keep={keep} />
+          </div>
+        </div>
+      )}
+    </Frame>
   );
 }

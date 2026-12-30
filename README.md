@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/window-dark.png">
-  <img src="docs/window-light.png" alt="หน้าต่าง Microphone: ปุ่มใหญ่สีเขียวเมื่อไมค์เปิดอยู่ และค่าที่ตั้งได้ด้านล่าง" width="320">
+  <img src="docs/window-light.png" alt="หน้าต่าง Microphone: ปุ่มใหญ่สีเขียวเมื่อไมค์เปิดอยู่ ไมค์ที่ใช้ และปุ่มลัด" width="320">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/card-dark.png">

@@ -1,3 +1,4 @@
+import type { SelfUpdate } from "@noah/ui";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
@@ -12,11 +13,6 @@ export interface Overview {
   version: string;
 }
 export type Problem = "hotkey" | "disk" | "oldStays";
-export type SelfUpdate =
-  | { step: "idle" | "checking" | "upToDate" }
-  | { step: "available" | "ready"; version: string; notes: string }
-  | { step: "downloading"; version: string; percent: number }
-  | { step: "failed"; reason: "offline" | "signature" | "install" };
 
 export const api = {
   overview: () => invoke<Overview>("overview"),
