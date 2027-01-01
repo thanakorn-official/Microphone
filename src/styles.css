@@ -1,37 +1,33 @@
-/* What only the microphone has; everything shared comes from @noah/ui. The one loud thing is the key the moai stands
-   on: raised and green while the microphone is live, pushed down and red while it is muted, like a latching button. */
+/* What only the microphone has; everything shared comes from @noah/ui. The moai stands on the one key there is: green
+   and up while the microphone is live, red and sunk into the ledge while it is muted, like a button that latches. */
 html, body, #root { height: 100%; }
-[data-state="on"] { --cap: var(--live); --side: var(--live-side); }
-[data-state="off"] { --cap: var(--cut); --side: var(--cut-side); }
-[data-state="none"] { --cap: #847d85; --side: #625c63; }
+[data-state="on"] { --cap: var(--live); --side: var(--live-side); --down: 0px; }
+[data-state="off"] { --cap: var(--cut); --side: var(--cut-side); --down: 16px; }
+[data-state="none"] { --cap: #6b7178; --side: #4c5157; --down: 16px; }
 
 .mic { display: grid; align-content: start; }
-/* The ground behind the key reaches from edge to edge. */
+/* The ledge reaches from edge to edge. */
 .ui-main:has(> .mic) { scrollbar-gutter: auto; }
-/* It can be told from across the room. */
-.stage { display: grid; justify-items: center; padding: var(--s-4) var(--s-4) var(--s-6); background: color-mix(in oklab, var(--cap) light-dark(20%, 24%), var(--raised)); transition: background var(--calm); }
-.key { position: relative; display: grid; justify-items: center; width: min(232px, 100%); padding: 0 0 10px; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+.stage { position: relative; display: grid; justify-items: center; padding: var(--s-5) var(--s-4) 24px; overflow: hidden; }
+.stage::after { content: ""; position: absolute; inset: auto 0 0; height: 24px; background: linear-gradient(var(--ledge) 0 9px, var(--ledge-front) 9px); }
+.key { position: relative; display: grid; justify-items: center; width: min(264px, 100%); padding: 0; border: 0; border-radius: var(--r-control); background: none; cursor: pointer; transition: translate var(--quick) ease-out; translate: 0 var(--down); }
 .key:disabled { cursor: default; }
-/* The moai stands on the cap and goes down with it. */
-.key .ui-moai { margin-bottom: -4px; transition: transform var(--quick) ease-out; }
-.cap {
-  display: grid; place-items: center; width: 100%; height: 50px; border-radius: 14px; font-size: var(--t-lg); font-weight: 600; color: #fff; background: var(--cap);
-  box-shadow: inset 0 2px 0 rgb(255 255 255 / 22%), 0 10px 0 var(--side);
-  transition: transform var(--quick) ease-out, box-shadow var(--quick) ease-out, background 160ms;
-}
-.key[aria-pressed="true"] .ui-moai, .key:disabled .ui-moai { transform: translateY(7px); }
-.key[aria-pressed="true"] .cap, .key:disabled .cap { transform: translateY(7px); box-shadow: inset 0 3px 0 rgb(0 0 0 / 14%), 0 3px 0 var(--side); }
-.key:active:not(:disabled) :is(.cap, .ui-moai) { transform: translateY(9px); }
-.key:active:not(:disabled) .cap { box-shadow: inset 0 3px 0 rgb(0 0 0 / 14%), 0 1px 0 var(--side); }
+.key:active:not(:disabled) { translate: 0 21px; }
+.key:focus-visible { outline-offset: 4px; }
+.key .ui-moai { z-index: 1; margin-bottom: -9px; }
+/* Where it stands it takes the light away. */
+.key .ui-moai::before { content: ""; position: absolute; inset: auto -6% -4px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 55%), transparent); }
+/* Its top, which the light falls on, and its front with the word. */
+.cap { display: grid; place-items: center; width: 100%; height: 76px; padding: 14px 0 12px; font: 700 var(--t-lg)/1 var(--font-display); color: #fff; background: linear-gradient(color-mix(in oklab, var(--cap) 74%, #fff) 0 14px, var(--cap) 14px calc(100% - 5px), var(--side) 0); border-radius: 7px 7px 0 0; transition: background var(--calm); }
+.key:hover:not(:disabled) .cap { background: linear-gradient(color-mix(in oklab, var(--cap) 66%, #fff) 0 14px, color-mix(in oklab, var(--cap) 90%, #000) 14px calc(100% - 5px), var(--side) 0); }
 
-.about-it { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4); }
-.about-it h1 { font-size: var(--t-2xl); font-weight: 700; line-height: 1.3; }
+.about-it { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4) var(--s-5) var(--s-5); }
+.about-it h1 { font-size: 34px; font-weight: 800; line-height: 1.35; text-align: center; }
 .about-it > .ui-button { justify-self: start; }
 .hotkey { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2) var(--s-3); min-height: 60px; }
-.hotkey > p { flex: 1 1 180px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-3); font-weight: 500; }
-.hotkey > .press { color: var(--accent); }
+.hotkey > p { flex: 1 1 180px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-3); font-weight: 600; }
 
 /* The card beside the tray */
-.switch { width: 100%; min-height: 46px; border: 0; border-radius: 12px; font-size: var(--t-md); font-weight: 600; color: #fff; background: var(--cap); cursor: pointer; }
+.switch { width: 100%; min-height: var(--h-large); border: 0; border-radius: var(--r-control); font: 700 var(--t-md) var(--font-display); color: #fff; background: var(--cap); cursor: pointer; }
 .switch:hover { background: color-mix(in oklab, var(--cap) 88%, #000); }
 .ui-card .row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); font-size: var(--t-sm); color: var(--ink-2); }

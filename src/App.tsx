@@ -1,6 +1,9 @@
 /** One window: the moai on the big key that shows and switches the microphone, and the hotkey that does it from anywhere. */
 import { Ask, Box, Button, Frame, Hint, IconButton, Keys, Moai, Problem as Wrong, Select, Settings, Switch, type SelfUpdate } from "@noah/ui";
-import { Settings2 } from "lucide-react";
+import { Settings2 } from "@noah/ui/signs";
+import { microphone } from "@noah/ui/statues/microphone";
+import { microphoneCut } from "@noah/ui/statues/microphoneCut";
+import { microphoneNone } from "@noah/ui/statues/microphoneNone";
 import { useCallback, useEffect, useState } from "react";
 import { api, onChanged, onSelfUpdate, type Options, type Overview, type Problem } from "./api";
 import { caps, press } from "./hotkey";
@@ -51,7 +54,7 @@ function OldVersion({ t, keep }: { t: T; keep: (work: Promise<void>) => void }) 
   );
 }
 
-export const MOAI = { on: "live", off: "muted", none: "microphone" } as const;
+export const MOAI = { on: microphone, off: microphoneCut, none: microphoneNone } as const;
 export const stateOf = (mic: Overview["mic"]) => !mic.current ? "none" : mic.muted ? "off" : "on";
 
 export function App() {
@@ -83,12 +86,12 @@ export function App() {
   const says = t(state === "none" ? "noneCap" : state === "off" ? "unmute" : "mute");
 
   return (
-    <Frame of="microphone" name="Microphone" at={setting ? "settings" : "key"} top={<>
+    <Frame of={microphone} name="Microphone" at={setting ? "settings" : "key"} top={<>
       {(self.step === "available" || self.step === "ready") && <Button kind="primary" onClick={() => void api.installUpdate()}>{t("update", { version: self.version })}</Button>}
       <IconButton icon={Settings2} name={t("settings")} aria-pressed={setting} onClick={() => setSetting(!setting)} />
     </>}>
       {setting ? (
-        <Settings of="microphone" name="Microphone" version={overview.version} language={language} onLanguage={(language) => change({ language })}
+        <Settings of={microphone} name="Microphone" version={overview.version} language={language} onLanguage={(language) => change({ language })}
           start={{ on: overview.startWithWindows, onChange: (on) => keep(api.setStartWithWindows(on)) }}
           work={<>
             <Switch label={t("notice")} on={settings.notice} onChange={(notice) => change({ notice })} />
@@ -100,7 +103,7 @@ export function App() {
         <div className="mic" data-state={state}>
           <div className="stage">
             <button type="button" className="key" disabled={state === "none"} aria-pressed={state === "off"} aria-label={says} onClick={() => void api.toggle()}>
-              <Moai of={MOAI[state]} size={168} state={state === "none" ? "ghost" : "whole"} />
+              <Moai of={MOAI[state]} unit="clamp(64px, 15dvh, 96px)" />
               <span className="cap">{says}</span>
             </button>
           </div>
